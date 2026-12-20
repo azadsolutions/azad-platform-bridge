@@ -26,6 +26,12 @@ class DevOptionsWidgetProvider : AppWidgetProvider() {
         if (intent.action == ACTION_TOGGLE) {
             DevOptionsHelper.toggle(context, showToast = true)
             updateAllWidgets(context)
+        } else if (intent.action == ACTION_USB) {
+            DevOptionsHelper.toggleUsbDebugging(context, showToast = true)
+            updateAllWidgets(context)
+        } else if (intent.action == ACTION_WIRELESS) {
+            DevOptionsHelper.toggleWirelessDebugging(context, showToast = true)
+            updateAllWidgets(context)
         } else if (intent.action == ACTION_AWAKE) {
             DevOptionsHelper.toggleKeepAwake(context)
         } else if (intent.action == ACTION_UNLOCKED) {
@@ -35,6 +41,8 @@ class DevOptionsWidgetProvider : AppWidgetProvider() {
 
     companion object {
         const val ACTION_TOGGLE = "co.azad.bridge.ACTION_TOGGLE_DEV_OPTIONS"
+        const val ACTION_USB = "co.azad.bridge.ACTION_TOGGLE_USB_DEBUGGING"
+        const val ACTION_WIRELESS = "co.azad.bridge.ACTION_TOGGLE_WIRELESS_DEBUGGING"
         const val ACTION_AWAKE = "co.azad.bridge.ACTION_TOGGLE_KEEP_AWAKE"
         const val ACTION_UNLOCKED = "co.azad.bridge.ACTION_TOGGLE_KEEP_UNLOCKED"
 
@@ -82,8 +90,8 @@ class DevOptionsWidgetProvider : AppWidgetProvider() {
             // it always broadcasts the toggle instead of opening MainActivity.
             views.setOnClickPendingIntent(R.id.widget_icon, pendingIntent)
             views.setOnClickPendingIntent(R.id.widget_status, pendingIntent)
-            views.setOnClickPendingIntent(R.id.widget_usb, pendingIntent)
-            views.setOnClickPendingIntent(R.id.widget_wireless, pendingIntent)
+            views.setOnClickPendingIntent(R.id.widget_usb, actionIntent(context, ACTION_USB, appWidgetId + 3000))
+            views.setOnClickPendingIntent(R.id.widget_wireless, actionIntent(context, ACTION_WIRELESS, appWidgetId + 4000))
             views.setOnClickPendingIntent(R.id.widget_awake, actionIntent(context, ACTION_AWAKE, appWidgetId + 1000))
             views.setOnClickPendingIntent(R.id.widget_unlocked, actionIntent(context, ACTION_UNLOCKED, appWidgetId + 2000))
             manager.updateAppWidget(appWidgetId, views)

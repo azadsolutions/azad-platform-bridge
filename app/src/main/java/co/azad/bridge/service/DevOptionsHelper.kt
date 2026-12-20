@@ -193,20 +193,76 @@ object DevOptionsHelper {
         }.getOrDefault(false)
     }
 
+    /** Toggles USB debugging without changing the rest of Developer Options. */
+    fun toggleUsbDebugging(context: Context, showToast: Boolean = false): Boolean? {
+        if (!hasPermission(context)) {
+            if (showToast) showPermissionToast(context)
+            return null
+        }
+
+        val next = !isAdbEnabled(context)
+        val changed = runCatching {
+            // Android only accepts ADB changes while Developer Options is on.
+            if (next) {
+                Settings.Global.putInt(
+                    context.contentResolver,
+                    Settings.Global.DEVELOPMENT_SETTINGS_ENABLED,
+                    1
+                )
+            }
+            Settings.Global.putInt(
+                context.contentResolver,
+                Settings.Global.ADB_ENABLED,
+                if (next) 1 else 0
+            )
+            isAdbEnabled(context) == next
+        }.getOrDefault(false)
+
+        if (!changed) {
+            if (showToast) Toast.makeText(context, "Unable to change USB debugging", Toast.LENGTH_SHORT).show()
+            return null
+        }
+        DevOptionsWidgetProvider.updateAllWidgets(context)
+        if (showToast) {
+            Toast.makeText(context, "USB debugging: ${if (next) "ON" else "OFF"}", Toast.LENGTH_SHORT).show()
+        }
+        return next
+    }
+
+    /** Toggles wireless debugging independently of USB debugging. */
+    fun toggleWirelessDebugging(context: Context, showToast: Boolean = false): Boolean? {
+        if (!hasPermission(context)) {
+            if (showToast) showPermissionToast(context)
+            return null
+        }
+        if (!isDevOptionsEnabled(context)) {
+            if (showToast) Toast.makeText(context, "Enable Developer Options first", Toast.LENGTH_SHORT).show()
+            return null
+        }
+
+        val next = runCatching {
+            Settings.Global.getInt(context.contentResolver, "adb_wifi_enabled", 0) != 1
+        }.getOrDefault(true)
+        val changed = runCatching {
+            Settings.Global.putInt(context.contentResolver, "adb_wifi_enabled", if (next) 1 else 0)
+            Settings.Global.getInt(context.contentResolver, "adb_wifi_enabled", 0) == if (next) 1 else 0
+        }.getOrDefault(false)
+        if (!changed) {
+            if (showToast) Toast.makeText(context, "Unable to change wireless debugging", Toast.LENGTH_SHORT).show()
+            return null
+        }
+        DevOptionsWidgetProvider.updateAllWidgets(context)
+        if (showToast) Toast.makeText(context, "Wireless debugging: ${if (next) "ON" else "OFF"}", Toast.LENGTH_SHORT).show()
+        return next
+    }
+
     /**
      * Toggles Developer Options (and USB Debugging) in 1 tap.
      * Returns the new enabled state if changed, or null if permission is missing.
      */
     fun setDevOptionsEnabled(context: Context, enabled: Boolean, showToast: Boolean = false): Boolean? {
         if (!hasPermission(context)) {
-            if (showToast) {
-                Toast.makeText(
-                    context,
-                    "Grant WRITE_SECURE_SETTINGS via ADB first",
-                    Toast.LENGTH_SHORT
-                ).show()
-            }
-            openDevSettingsFallback(context)
+            if (showToast) showPermissionToast(context)
             return null
         }
 
@@ -246,7 +302,7 @@ object DevOptionsHelper {
         }.getOrDefault(false)
 
         if (!ok) {
-            openDevSettingsFallback(context)
+            if (showToast) Toast.makeText(context, "Unable to change Developer Options", Toast.LENGTH_SHORT).show()
             return null
         }
 
@@ -288,5 +344,13 @@ object DevOptionsHelper {
             }
             context.startActivity(intent)
         }
+    }
+
+    private fun showPermissionToast(context: Context) {
+        Toast.makeText(
+            context,
+            "Grant WRITE_SECURE_SETTINGS via ADB once to use one-tap controls",
+            Toast.LENGTH_LONG
+        ).show()
     }
 }
