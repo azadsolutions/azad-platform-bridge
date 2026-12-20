@@ -1,0 +1,38 @@
+# Build outputs
+*.iml
+.gradle/
+build/
+app/build/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Kotlin/IDE
+.kotlin/
+.idea/
+*.kts~
+local.properties
+
+# Signing (never commit)
+*.jks
+*.keystore
+*.p12
+signing*.properties
+*.properties.sig
+
+# Secrets / env
+.env
+.env.*
+*.pem
+*.key
+secrets*.json
+google-services.json
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Gradle
+.gradle-wrapper/
+*.hprof

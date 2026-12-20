@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_dev_bg_off"
+    android:gravity="start"
+    android:orientation="vertical"
+    android:padding="8dp">
+
+    <ImageView
+        android:id="@+id/widget_icon"
+        android:layout_width="20dp"
+        android:layout_height="20dp"
+        android:contentDescription="Developer Options"
+        android:src="@drawable/ic_dev_mode" />
+
+    <TextView
+        android:id="@+id/widget_status"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="3dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:text="Dev Mode"
+        android:textColor="#FFFFFF"
+        android:textSize="12sp"
+        android:textStyle="bold" />
+
+    <TextView android:id="@+id/widget_usb" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="USB debugging: —" android:textColor="#FFFFFF" android:textSize="9sp" />
+    <TextView android:id="@+id/widget_wireless" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Wireless debugging: —" android:textColor="#FFFFFF" android:textSize="9sp" />
+    <TextView android:id="@+id/widget_awake" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Keep screen awake: Off" android:textColor="#FFFFFF" android:textSize="9sp" />
+    <TextView android:id="@+id/widget_unlocked" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Keep unlocked while connected: Off" android:textColor="#FFFFFF" android:textSize="9sp" />
+
+</LinearLayout>
